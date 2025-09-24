@@ -1,0 +1,143 @@
+[23-Jul-2025 14:52:01 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 14:52:27 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 14:52:45 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:03:16 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:05:06 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:05:09 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:06:33 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:06:35 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:06:58 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(586): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:07:13 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(586): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:07:38 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:07:54 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:08:16 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(585): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:08:53 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(586): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:21:44 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_estimate_a4.php(586): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[23-Jul-2025 15:57:47 Asia/Calcutta] PHP Warning:  A non-numeric value encountered in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_invoice_a4.php on line 751
+[23-Jul-2025 15:57:47 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_invoice_a4.php(1042): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[26-Jul-2025 16:21:12 Asia/Calcutta] PHP Warning:  Undefined array key 0 in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php on line 1127
+[04-Aug-2025 14:17:44 Asia/Calcutta] PHP Warning:  Undefined array key 0 in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php on line 1127
+[18-Aug-2025 11:31:33 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php(1631): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[18-Aug-2025 11:31:54 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php(1631): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[18-Aug-2025 11:41:17 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php(1631): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778
+[18-Aug-2025 12:03:03 Asia/Calcutta] PHP Fatal error:  Uncaught TypeError: number_format(): Argument #1 ($num) must be of type float, string given in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php:778
+Stack trace:
+#0 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php(778): number_format()
+#1 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/functions.php(232): Basic_Functions->numberFormat()
+#2 /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/reports/rpt_purchase_entry_a4.php(1631): billing->numberFormat()
+#3 {main}
+  thrown in /home/h2pil1aoovs5/public_html/subha2022/testing/sri_hari_ganesh_colour_tech/include/basic_functions.php on line 778

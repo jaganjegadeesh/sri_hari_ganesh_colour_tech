@@ -1,0 +1,846 @@
+<?php 
+	$page_title = "Sales Tax Report";
+	include("include_user_check_and_files.php");
+	$page_number = $GLOBALS['page_number']; $page_limit = $GLOBALS['page_limit'];
+
+    $login_staff_id = "";
+    if(isset($_SESSION[$GLOBALS['site_name_user_prefix'].'_user_id']) && !empty($_SESSION[$GLOBALS['site_name_user_prefix'].'_user_id'])) {
+        if(!empty($GLOBALS['user_type']) && $GLOBALS['user_type'] != $GLOBALS['admin_user_type']) {
+            $login_staff_id = $_SESSION[$GLOBALS['site_name_user_prefix'].'_user_id'];
+            $permission_module = $GLOBALS['reports_module'];
+            include("permission_check.php");
+        }
+    }
+
+	$company_state = ""; $party_state = ""; $gst_option = "";$party_name="";
+	function combineAndSumUp ($myArray) {
+		$finalArray = Array ();
+		foreach ($myArray as $nkey => $nvalue) {
+			$has = false;
+			$fk = false;
+			foreach ($finalArray as $fkey => $fvalue) {
+				if ( ($fvalue['tax_value'] == $nvalue['tax_value']) && ($fvalue['hsn_value'] == $nvalue['hsn_value']) && ($fvalue['invoice_number'] == $nvalue['invoice_number'])) {
+					$has = true;
+					$fk = $fkey;
+					break;
+				}
+			}
+			if ( $has === false ) {
+				$finalArray[] = $nvalue;
+			} else {
+				$finalArray[$fk]['total_amount'] += $nvalue['total_amount'];
+				$finalArray[$fk]['quantity_value'] += $nvalue['quantity_value'];
+				$finalArray[$fk]['invoice_number'] = $nvalue['invoice_number'];
+			}
+
+		}
+
+		return $finalArray;
+
+	}
+    $party_list = array();
+    $party_list = $obj->PartyList('Sales');
+    $current_date = date('Y-m-d');
+
+    $to_date = "";
+    $from_date = "";
+    $filter_party_id=""; $filter_godown_id="";
+
+    if(isset($_POST['filter_party_id'])) {
+        $filter_party_id = $_POST['filter_party_id'];
+    }
+    
+    $from_date=""; $to_date="";
+    $from_date = date('Y-m-d', strtotime('-7 days')); $to_date = date('Y-m-d');
+    if(isset($_POST['from_date'])) {
+        $from_date = $_POST['from_date'];
+    }
+    if(isset($_POST['to_date'])) {
+        $to_date = $_POST['to_date'];
+    } 
+
+
+    // echo "from_date".$from_date;
+    $total_records_list = array();
+    $total_records_list = $obj->getSalesTaxReport($filter_party_id,$from_date,$to_date);
+
+    if(!empty($filter_party_id)){
+        $party_name =$obj->getTableColumnValue($GLOBALS['party_table'],'party_id',$filter_party_id,'party_name');
+        $party_name = $obj->encode_decode('decrypt',$party_name);
+    }
+    $excel_download_name ="";
+    $excel_download_name = "Sales Tax Report -".$party_name ." (".$from_date ." to ".$to_date .")";
+   
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<title> <?php if(!empty($project_title)) { echo $project_title; } ?> - <?php if(!empty($page_title)) { echo $page_title; } ?> </title>
+	<?php 
+	include "link_style_script.php"; ?>
+</head>	
+<body>
+<?php include "header.php"; ?>
+<!--Right Content-->
+    <div class="main-content">
+        <div class="page-content">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="border card-box d-none add_update_form_content" id="add_update_form_content" ></div>
+                            <div class="border card-box bg-white" id="table_records_cover">
+                                <form name="sales_tax_report_form" method="POST">
+                                    <div class="row justify-content-end px-2 my-3">
+                                        <div class="col-lg-2 col-md-4 col-6">
+                                            <div class="form-group mb-1">
+                                                <div class="form-label-group in-border pb-2">
+                                                    <input type="date" id="from_date" name="from_date" value="<?php if(!empty($from_date)) { echo $from_date; } ?>" onchange="checkDateCheck();Javascript:getOverallReport();javascript:table_listing_records_filter();"class="form-control shadow-none" placeholder="" max="<?php if(!empty($current_date)) { echo $current_date; } ?>">
+                                                    <label>From Date</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-2 col-md-4 col-6">
+                                            <div class="form-group mb-1">
+                                                <div class="form-label-group in-border pb-2">
+                                                    <input type="date" id="to_date" name="to_date"  value="<?php if(!empty($to_date)) { echo $to_date; } ?>" onchange="checkDateCheck();Javascript:table_listing_records_filter();Javascript:getOverallReport();" class="form-control shadow-none" placeholder="" max="<?php if(!empty($current_date)) { echo $current_date; } ?>">
+                                                    <label>To Date</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-lg-2 col-md-4 col-12">
+                                                <div class="form-group">
+                                                    <div class="form-label-group in-border mb-0">
+                                                        <select class="select2 select2-danger" name="filter_party_id" data-dropdown-css-class="select2-danger" style="width: 100%;" onChange="Javascript:table_listing_records_filter();getOverallReport();">
+                                                            <option value="0">Select</option>
+                                                            <?php
+                                                            if(!empty($party_list)) {
+                                                                foreach($party_list as $data) {
+                                                                    ?>
+                                                                    <option value="<?php if(!empty($data['party_id'])) { echo $data['party_id']; } ?>"<?php if(!empty($filter_party_id)){ if($filter_party_id == $data['party_id']){ echo "selected"; } } ?>>
+                                                                        <?php
+                                                                            if(!empty($data['name_mobile_city'])) {
+                                                                                $data['name_mobile_city'] = $obj->encode_decode('decrypt', $data['name_mobile_city']);
+                                                                                echo $data['name_mobile_city'];   
+                                                                            }
+                                                                        ?>
+                                                                    </option>
+                                                                        <?php
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                        <label>party Name</label>
+                                                    </div>
+                                                </div>        
+                                            </div>
+                                            <div class="col-lg-2 col-md-4 col-4">
+                                                <button class="btn btn-danger m-1" style="font-size:11px;" type="button" onClick="ExportToExcel()"> <i class="fa fa-download"></i> Export </button>
+                                            </div> 
+                                    </div>
+                                </form>
+                                <div style="overflow-x: auto; overflow-y: auto; max-height: 400px; width: 100%;">
+                                    <table id='tbl_sales_tax_list' class="table display report_table" style="width: 1000px;" >
+
+                                        <thead>
+                                            <tr style="border-top: 1px solid #000!important;">
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">S.No</th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">Bill.No & Date</th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">party Name & Identification</th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="10">Tax Details</th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3"> Charges Value </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">Taxable Value</th>
+
+                                                
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="3"> Tax Value </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">Total Tax Value</th>
+                                                
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="3">Total Amount</th>
+                                            </tr>
+
+                                            <tr>
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="2"> 0% </th> 
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="2"> 5% </th> 
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="2"> 12% </th> 
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="2"> 18% </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" colspan="2"> 28% </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="2"> CGST </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="2"> SGST </th>
+
+                                                <th class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;" rowspan="2"> IGST </th>
+
+                                            </tr>
+
+                                            <tr style="border-top:0;">
+
+                                                <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"> Quantity</th>
+
+                                                <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">Value</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">HSN & <br> Quantity</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">Value</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">HSN & <br> Quantity</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">Value</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">HSN & <br> Quantity</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">Value</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">HSN & <br> Quantity</th>
+
+                                                    <th style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">Value</th>
+
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                                            <?php $index = "";
+
+                                            if(!empty($total_records_list)) {
+                                                $net_amount = 0; $net_tax = 0; $cgst_net_tax = 0; $igst_net_tax = 0; $net_product_tax = 0; $grand_charges = 0; $grand_charges_amount = 0;$sub_total_amnt = 0;$grand_loading_charge_amount =0;$grand_loading_charges =0; $total_amount = 0; 
+                                                $charges_total = 0; $loading_charges_total = 0; $dis_pro_amt = 0; $total_product_amount = 0;
+                                                $sub_total_amt = 0; $charges_amt = 0; $dis_value = 0; $total_tax_value_tbl = 0; $bill_value = 0; $cgst_value_tbl = 0; $sgst_value_tbl = 0; $igst_value_tbl = 0;
+                                                $total_cgst_value = 0; $total_igst_value = 0; $total_sgst_value = 0;    $tax_value_tbl = 0; $bill_total_value = 0; $total_discount_amt =0; $total_charges_amt = 0;
+                                                $grand_charges_amt =0; $product_tax_value = ""; $discounted_product_amount = 0; $discount_percentage = 0; $discount_amount = 0; $discount = "";
+ 
+                                                $total_taxable_value = 0; 
+                                                foreach($total_records_list as $key => $data) {
+
+                                                    $gst_number = ""; $tax_value = array(); $row_amount = array();  $quantity_values = array(); $taxable_value = 0; 
+                                                    $product_hsn_code = array(); 
+                                                    $rate_values =array(); $hsn_sac = ""; $party_state = ""; $tax_option =''; $invoice_date = ""; 
+                                                    $invoice_number = ""; $party_name = ""; $discount_option = ""; $product_discount = array(); 
+                                                    $charges_value = 0; $greater_tax = 0; $identification = "";  
+                                                    $individual_tax = array();$charges=0; $discount_value =0;
+                                                    $discounts = array(); $sub_total_savings = 0;
+                                                    $index = $key + 1;
+                                                    $discount_values = ''; $bill_number = "";
+                                                    $discount_value = ""; $invoice_number = ""; $net_total = 0; $product_ids = ""; $tax_value1 = ""; $grand_discount = 0; $sub_total = 0; $total_discount = 0; $company_state = ""; 
+                                                    if(!empty($data['party_state'])) {
+                                                        $party_state = $data['party_state'];
+                                                        $party_state = $obj->encode_decode('decrypt',$party_state);
+                                                    }
+
+                                                    if(!empty($data['bill_company_id'])) {
+                                                        $bill_company_id = $data['bill_company_id'];
+                                                    }
+
+                                                    $company_state = $obj->getTableColumnValue($GLOBALS['company_table'],'company_id',$bill_company_id,'state');
+                                                    $company_state = $obj->encode_decode('decrypt',$company_state);
+
+                                                    // echo $company_state." "."<br>". $party_state;
+
+                                                    if(!empty($data['discount_option'])) {
+                                                        $discount_option = $data['discount_option'];
+                                                    }
+
+                                                    if(!empty($data['quantity'])) {
+                                                        $quantity_values = explode(",", $data['quantity']);
+                                                    }
+                                                    if(!empty($data['product_discounts'])) {
+                                                        $product_discount = explode(",", $data['product_discounts']);
+                                                    }
+
+                                                    if(!empty($data['product_id'])) {
+                                                        $product_ids = explode(",", $data['product_id']);
+                                                    }
+
+                                                    if(!empty($data['tax_type'])){
+                                                        $tax_type = $data['tax_type'];
+                                                    }
+
+                                                    if(!empty($data['gst_option'])){
+                                                        $gst_option = $data['gst_option'];
+                                                    }
+
+
+                                                    if($tax_type == "2"){
+                                                        if(!empty($data['product_tax']) && $data['product_tax'] != $GLOBALS['null_value']) {
+                                                            $tax_value = explode(",", $data['product_tax']);
+                                                        }
+                                                    }
+                                                    else {
+                                                        if(!empty($data['tax_value']) && $data['tax_value'] != $GLOBALS['null_value']) {
+                                                            $tax_value1 = $data['tax_value'];
+                                                        }
+                                                    }
+
+                                                    if(!empty($data['amount']) && $data['amount'] != $GLOBALS['null_value']) {
+                                                        $row_amount = explode(",", $data['amount']);
+                                                    }
+
+                                                    if(!empty($data['tax_amount']) && $data['tax_amount'] != $GLOBALS['null_value']) {
+                                                        $tax_value_tbl = $data['tax_amount'];
+                                                    }
+
+                                                    if(!empty($data['grand_total']) && $data['grand_total'] != $GLOBALS['null_value']) {
+                                                        $bill_value = $data['grand_total'];
+                                                    }
+
+                                                  
+                                                    if(!empty($data['final_rate']) && $data['final_rate'] != $GLOBALS['null_value']) {
+
+                                                        $rate_values = explode(",", $data['final_rate']);
+
+                                                    }
+                                                    if(!empty($data['tax_option'])) {
+                                                        $tax_option = $data['tax_option'];
+                                                    }
+
+                                                    if(!empty($data['invoice_number'])) {
+                                                        $invoice_number = $data['invoice_number'];
+                                                    }
+
+                                                    if(!empty($data['discount_amount']) && $data['discount_amount'] != $GLOBALS['null_value']) {
+                                                        $total_discount_amt = $data['discount_amount'];
+                                                    }
+
+                                                    if(!empty($data['discount']) && $data['discount'] != $GLOBALS['null_value']) {
+                                                        $discount = $data['discount'];
+                                                    }
+
+                                                    if(!empty($data['charges']) && $data['charges'] != $GLOBALS['null_value']) {
+                                                        $charges_value = $data['charges'];
+                                                    }
+
+                                                    if(!empty($data['charges_amount']) && $data['charges_amount'] != $GLOBALS['null_value']) {
+                                                        $charges_amount = $data['charges_amount'];
+                                                    }
+
+                                                    if(!empty($data['sub_total']) && $data['sub_total'] != $GLOBALS['null_value']) {
+                                                        $total_product_amount =  $data['sub_total'];
+                                                    }
+
+                                                    if(!empty($data['cgst']) && $data['cgst'] != $GLOBALS['null_value']) {
+                                                        $cgst_value_tbl =  $data['cgst'];
+                                                        if(empty($data['cancelled'])){
+                                                            $total_cgst_value += $cgst_value_tbl; 
+                                                        }
+                                                        
+                                                    }
+
+                                                    if(!empty($data['sgst']) && $data['sgst'] != $GLOBALS['null_value']) {
+                                                        $sgst_value_tbl =  $data['sgst'];
+                                                        if(empty($data['cancelled'])){
+                                                            $total_sgst_value += $sgst_value_tbl;
+                                                        }
+                                                    }
+
+                                                    if(!empty($data['igst']) && $data['igst'] != $GLOBALS['null_value']) {
+                                                        $igst_value_tbl =  $data['igst'];
+                                                        if(empty($data['cancelled'])){
+                                                            $total_igst_value += $igst_value_tbl;
+                                                        }
+                                                    }
+
+
+                                                    for($p = 0; $p < count($product_ids); $p++) { 
+                                                        $row_amount[$p] = trim($row_amount[$p]);
+                                                        if(!empty($row_amount[$p])){
+                                                            $amount = $row_amount[$p];
+                                                            $sub_total += $amount;
+                                                            $sub_total_savings += $amount;
+                                                        }
+                                                    }
+
+                                                
+                                                    $overall_discount = 0;  
+                                                    for($j=0;$j < count($product_ids);$j++){
+
+                                                        if(!empty($tax_value1)){
+                                                            $tax_value[$j] = $tax_value1;
+                                                        } 
+                                                        if(!empty($tax_value[$j])){
+                                                            $product_amount = 0;  $overall_discount = 0;
+                                                            $amount = $row_amount[$j];
+                                                            $product_amount = $row_amount[$j];
+
+                                                            if(!empty($discount)) {
+                                                                if (strpos($discount, '%') !== false) {
+                                                                    $discount_percentage = str_replace("%",'',$discount);
+                                                                    $discount_amount = (($product_amount * $discount_percentage) / 100); 
+                                                                }
+                                                                else
+                                                                {
+                                                                    $discount_percentage = ($discount * 100) / $sub_total;
+                                                                    $discount_amount = ($product_amount * $discount_percentage) / 100;
+                                                                }
+                                                            } else{
+                                                                $discounted_product_amount = $product_amount;
+                                                            }
+
+                                                            if(!empty($discount_amount)) {
+                                                                $discounted_product_amount = $product_amount - $discount_amount;
+                                                            }
+
+                                                            if(!empty($discounted_product_amount)) {
+                                                                $discounted_product_amount = number_format($discounted_product_amount, 2);
+                                                                $discounted_product_amount = str_replace(",", "", $discounted_product_amount);
+                                                                // $sub_total_amt +=$amount;
+                                                            }
+
+
+                                                            if(!empty($product_ids[$j])){
+                                                                $product_hsn_code = $obj->getTableColumnValue($GLOBALS['product_table'],'product_id',$product_ids[$j],'hsn');
+                                                            }
+
+                                                            $individual_tax[] = array('hsn_value' => $product_hsn_code,'tax_value' => $tax_value[$j], 'total_amount' => $discounted_product_amount,'quantity_value' => $quantity_values[$j],'invoice_number' => $invoice_number);
+
+                                                        }
+                                                    }
+
+                                                    array_multisort(array_column($individual_tax, "invoice_number"), SORT_ASC,array_column($individual_tax, "hsn_value"), SORT_ASC,array_column($individual_tax, "tax_value"), SORT_ASC, $individual_tax);
+
+                                                    $is_per =0;
+                                                    // $sub_total_amnt = $sub_total_amt;
+                                                
+                                                    if(!empty($charges_value)){
+                                                        $taxable_value += $charges_amount;
+                                                        $total_charges_amt += $charges_amount;
+                                                    }
+
+                                                    if(!empty($total_discount_amt)){
+                                                        $total_product_amount = $total_product_amount - $total_discount_amt + $total_charges_amt;
+                                                        $taxable_value = $total_product_amount;
+                                                    }else {
+                                                        $taxable_value = $total_product_amount + $total_charges_amt;
+                                                    }
+
+                                                    if(!empty($prefix)) { $index = $index + $prefix; } ?>
+                                                    <tr>
+                                                        <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo $index; ?></td>
+                                                        <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">
+                                                            <?php 
+                                                                if(!empty($data['invoice_date'])) { 
+                                                                    $invoice_date = date("d-m-Y", strtotime($data['invoice_date']));
+                                                                } 
+
+                                                                if(!empty($data['invoice_number'])) {
+                                                                    $invoice_number = $data['invoice_number'];
+                                                                }
+
+                                                                echo $invoice_number.' <br> '.$invoice_date;
+
+                                                                if($data['cancelled'] == 1){ ?>
+                                                                    <span style="color: red;"><?php echo "<br>"."Cancelled"; ?></span>
+                                                                <?php  }
+                                                            ?>
+                                                        </td>
+                                                        <td class="px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">
+                                                            <div class="w-100">
+                                                                <?php
+                                                                    $party_id = "";
+                                                                    if(!empty($data['party_id'])) {
+                                                                        $party_name = $obj->getTableColumnValue($GLOBALS['party_table'],'party_id',$data['party_id'],'party_name');
+
+                                                                        echo $obj->encode_decode('decrypt',$party_name);
+
+                                                                        $party_city = "";
+
+                                                                        $party_city = $obj->getTableColumnValue($GLOBALS['party_table'],'party_id',$data['party_id'],'city');
+
+                                                                        $identification = $obj->getTableColumnValue($GLOBALS['party_table'], 'party_id', $data['party_id'], 'identification');
+                                                                        if(!empty($identification) && $identification != $GLOBALS['null_value']) {
+                                                                        }
+                                                                        else{
+                                                                            $identification = "";
+                                                                        }
+                                                                         if(!empty($identification)){
+
+                                                                            echo ' - '.$obj->encode_decode('decrypt',$identification);
+
+                                                                        }
+
+                                                                    }
+
+                                                                ?>
+                                                            </div>
+
+                                                        </td>
+
+
+                                                        <?php
+                                                           $tax_amount = 0; $tax_amount1 = 0; $strtax_value = ""; $k=0; $strtax_amount = 0; $product_hsn_sac =array(); $final_array = array(); $total_tax_value = 0; $tax_total =0; $tax_plus_value1 = 0; $grand_amount = 0; $hsn_sac = array();
+
+                                                            $final_array = combineAndSumUp($individual_tax);
+
+                                                            $zero_per = 0; $five_per = 0; $twelve_per = 0; $eighteen_per = 0; $twenty_eight_per = 0; $zero_hsn_quantity = ""; $five_hsn_quantity = ""; $twelve_hsn_quantity = ""; $eighteen_hsn_quantity = ""; $twenty_eight_hsn_quantity = ""; $product_tax = 0; $five_percentage = 100; $twelve_percentage = 100; $eighteen_percentage = 100; $twenty_eight_percentage = 100; $hsn_sac = array(); $cancelled = 0;
+
+                                                            foreach($final_array as $tax_data) {
+                                                                $per_available=strpos($tax_data['tax_value'],'%');
+                                                                $discounted_product_amount = 0;
+                                                                $tax_per = 0;
+                                                                if(!empty($per_available)){
+                                                                    $tax_per=str_replace("%"," ",$tax_data['tax_value']);
+                                                                }else{
+                                                                    $tax_per=$tax_data['tax_value'];
+                                                                }
+
+                                                                $cancelled = $obj->getTableColumnValue($GLOBALS['invoice_table'],'invoice_number',$data['invoice_number'],'cancelled');
+
+                                                                $tax_per = str_replace(" ","",$tax_per);
+                                                                $dis_value = 0;
+                                                                $discounted_product_amount = $tax_data['total_amount'];
+                                                                
+                                                                if($tax_per == "0")
+                                                                { 
+                                                                    if(!empty($tax_data['total_amount'])) {
+                                                                        if(!empty($zero_hsn_quantity)){
+                                                                            $zero_hsn_quantity.='<br>';
+                                                                        }
+
+                                                                        $zero_hsn_quantity.= $tax_data['hsn_value'].' :: '.$tax_data['quantity_value'];
+
+                                                                        $zero_per+= $discounted_product_amount;
+
+                                                                        $grand_amount += ($discounted_product_amount); 
+
+                                                                    } 
+
+                                                                }
+
+                                                                if($tax_per == "5")
+
+                                                                { 
+
+                                                                    if(!empty($tax_data['total_amount'])) {
+
+                                                                        if(!empty($five_hsn_quantity)){
+
+                                                                            $five_hsn_quantity.='<br>';
+
+                                                                        }
+
+                                                                        $five_hsn_quantity.= $tax_data['hsn_value'].' :: '.$tax_data['quantity_value']; 
+
+                                                                        $five_per+= $discounted_product_amount;
+
+                                                                        $product_tax+=(($discounted_product_amount*5)/$five_percentage);
+
+                                                                        $grand_amount += ($discounted_product_amount); 
+                                                                    } 
+                                                                    
+                                                                }
+
+                                                                if($tax_per == "12"){ 
+                                                                    if(!empty($tax_data['total_amount'])) {
+                                                                        if(!empty($twelve_hsn_quantity)){
+                                                                            $twelve_hsn_quantity.='<br>';
+                                                                        }
+
+                                                                        $twelve_hsn_quantity.= $tax_data['hsn_value'].' :: '.$tax_data['quantity_value']; 
+
+                                                                        $twelve_per+= $discounted_product_amount;
+
+                                                                        $product_tax+=(($discounted_product_amount*12)/$twelve_percentage);
+
+                                                                        $grand_amount += ($discounted_product_amount); 
+                                                                    } 
+
+                                                                }
+
+                                                                
+
+                                                                if($tax_per == "18")
+                                                                { 
+                                                                    if(!empty($tax_data['total_amount'])) {  
+                                                                        if(!empty($eighteen_hsn_quantity)){
+
+                                                                            $eighteen_hsn_quantity.='<br>';
+
+                                                                        }
+
+                                                                        $eighteen_hsn_quantity.= $tax_data['hsn_value'].' :: '.$tax_data['quantity_value'];
+
+                                                                        $eighteen_per+= $discounted_product_amount;
+                                                                        $product_tax+=(($discounted_product_amount*18)/$eighteen_percentage);
+
+                                                                        $grand_amount += ($discounted_product_amount); 
+                                                                    } 
+
+                                                                }
+
+                                                                if($tax_per == "28")
+                                                                { 
+
+                                                                    if(!empty($tax_data['total_amount'])) {  
+
+                                                                        if(!empty($twenty_eight_hsn_quantity)){
+
+                                                                            $twenty_eight_hsn_quantity.='<br>';
+
+                                                                        }
+
+                                                                        $twenty_eight_hsn_quantity.= $tax_data['hsn_value'].' :: '.$tax_data['quantity_value'];
+
+                                                                        $twenty_eight_per+= $discounted_product_amount;
+
+                                                                        $product_tax+=(($discounted_product_amount*28)/$twenty_eight_percentage);
+
+                                                                        $grand_amount += ($discounted_product_amount); 
+
+                                                                    } 
+
+                                                                }
+
+                                                            }
+
+                                                            $percentage = 100;
+
+                                                            if($zero_per!="0"){
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$zero_hsn_quantity.'</td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$zero_per.'</td>';
+
+                                                            }else{
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                            }
+
+                                                            if($five_per!="0"){
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$five_hsn_quantity.'</td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$five_per.'</td>';
+                                                            }
+
+                                                            else{
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                            }
+                                                            if($twelve_per!="0"){
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$twelve_hsn_quantity.'</td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$twelve_per.'</td>';
+                                                            }
+
+                                                            else{
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                            }
+
+                                                            if($eighteen_per!="0"){
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$eighteen_hsn_quantity.'</td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$eighteen_per.'</td>';
+
+                                                            }
+
+                                                            else{
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                            }
+
+                                                            if($twenty_eight_per!="0"){
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$twenty_eight_hsn_quantity.'</td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">'.$twenty_eight_per.'</td>';
+
+                                                            }
+
+                                                            else{
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                                echo '<td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>';
+
+                                                            } 
+
+                                                            if(empty($cancelled)){
+                                                                if(!empty($product_tax) && !empty($charges_values)){
+                                                                    $product_tax += $charges_tax;
+                                                                }
+                                                            } ?>
+
+                                                            <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($total_charges_amt,2); 
+                                                            if(empty($cancelled)){
+                                                                $grand_charges_amt +=$total_charges_amt;
+                                                            }
+                                                            ?></td> 
+
+                                                            <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($taxable_value,2);
+                                                            
+                                                            if(empty($cancelled)){
+                                                                $total_taxable_value += $taxable_value;
+                                                            }
+                                                            ?></td>
+
+                                                            <?php
+                                                            
+                                                            if($company_state==$party_state)
+
+                                                            { ?>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($cgst_value_tbl,2); ?></td>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($sgst_value_tbl,2); ?></td>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>
+
+                                                            <?php
+                                                                if(empty($cancelled)){
+                                                                    $total_tax_value += $product_tax; $cgst_net_tax += $total_tax_value; 
+                                                                }
+                                                            }
+
+                                                            else { ?>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"></td>
+
+                                                                <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($igst_value_tbl,2); ?></td>
+
+                                                            <?php
+                                                                if(empty($cancelled)){
+                                                                    $total_tax_value += $product_tax; $igst_net_tax += $total_tax_value; 
+                                                                } 
+                                                            }
+
+                                                            ?>
+
+                                                            <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;"><?php echo number_format($tax_value_tbl,2);
+                                                            if(empty($cancelled)){
+                                                                $total_tax_value_tbl += $tax_value_tbl; 
+                                                            } ?></td>
+
+                                                            <td class="text-center px-2 py-2" style="border: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;">
+                                                                <?php round($grand_amount+$total_tax_value-$overall_discount+$charges_total+$loading_charges_total).'.00'; ?>
+                                                                <?php echo $bill_value; 
+                                                                if(empty($cancelled)){
+                                                                    $bill_value = str_replace(',','',$bill_value);
+                                                                    $bill_total_value += $bill_value;
+                                                                }  ?>
+                                                            </td>
+                                                    </tr>
+
+                                                    <?php
+
+                                                    $net_amount += round($grand_amount+$total_tax_value-$overall_discount+$charges_total+$loading_charges_total);
+
+                                                    $net_product_tax+=$product_tax; } ?>
+
+                                                <tr>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;" colspan="13">Total</td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($grand_charges_amt,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($total_taxable_value,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($total_cgst_value,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($total_sgst_value,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($total_igst_value,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo number_format($total_tax_value_tbl,2); ?></td>
+
+                                                    <td class="text-center px-2 py-2" style="border-left: 1px solid #000; border-top: 1px solid #000; border-bottom: 1px solid #000 !important; border-right: 1px solid #000; text-align: center; padding: 2px 10px; font-size: 13px; vertical-align: middle; height: 30px;font-weight:bold;"><?php echo round($bill_total_value).'.00'; ?></td>
+
+                                                </tr>
+
+                                            <?php }
+
+                                            else { ?>
+
+                                                    <tr>
+                                                        <td class="text-center" style="width: 100%;" colspan="100%">Sorry! No records found</td>
+                                                    </tr>
+
+
+                                            <?php } ?>
+
+                                            <?php if($index == 1){ ?>
+
+                                                <tr style="height:40px;"></tr>
+
+                                            <?php } ?>
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
+                            </div>
+                        </div>   
+                    </div>
+                </div>  
+            </div>
+        </div>          
+<!--Right Content End-->
+<?php include "footer.php"; ?>
+<script>
+    $(document).ready(function(){
+        $("#salestax_report").addClass("active");
+        table_listing_records_filter();
+    });
+</script>
+
+
+<script type="text/javascript">
+    function getOverallReport(){
+        if(jQuery('form[name="sales_tax_report_form"]').length > 0){
+                jQuery('form[name="sales_tax_report_form"]').submit();
+        }
+        
+    }
+</script>
+<script type="text/javascript" src="include/js/bootstrap-datepicker.min.js"></script>
+<script type="text/javascript" src="include/js/xlsx.full.min.js"></script>
+<script type="text/javascript">
+    jQuery(document).ready(function(){
+        if(jQuery('.date_field').length > 0) {
+        jQuery('.date_field').datepicker({
+            format: "dd-mm-yyyy",
+            autoclose: true,
+            startDate: "<?php if(!empty($prev_date)) { echo $prev_date; } ?>",
+            endDate: "today"
+        });
+        }
+    }); 
+</script>
+
+<script>
+    function ExportToExcel(type, fn, dl) {
+        var elt = document.getElementById('tbl_sales_tax_list');
+        var wb = XLSX.utils.table_to_book(elt, { sheet: "sheet1" });
+        return dl ?
+        XLSX.write(wb, { bookType: type, bookSST: true, type: 'base64' }):
+        XLSX.writeFile(wb, fn || ('sales_tax_report.' + (type || 'xlsx')));
+        window.open("sales_tax_report.php","_self");
+    }
+</script>
